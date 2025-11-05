@@ -8,12 +8,7 @@ local visualIndicatorEnabled = true
 local overHeadPassMode = false
 local streamProofMode = false
 
--- Check if in the correct game
-local allowedPlaceId = 16198353955
 
-if game.PlaceId ~= allowedPlaceId then
-    game.Players.LocalPlayer:Kick("This script can only be used in the Roblox Football League Hub.")
-end
 
 -- Load Rayfield
 local Rayfield = loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
