@@ -1,0 +1,268 @@
+local player = game.Players.LocalPlayer
+local character = player.Character or player.CharacterAdded:Wait()
+local ball = character:FindFirstChild("Ball") -- Replace "Ball" with the actual name of the ball object
+local mouse = player:GetMouse()
+local power = 30
+local powerIncrement = 1
+local visualIndicatorEnabled = true
+local overHeadPassMode = false
+local streamProofMode = false
+
+-- Check if in the correct game
+local allowedPlaceId = 16198353955
+
+if game.PlaceId ~= allowedPlaceId then
+    game.Players.LocalPlayer:Kick("This script can only be used in the Roblox Football League Hub.")
+end
+
+-- Load Rayfield
+local Rayfield = loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
+
+-- Create a Rayfield window
+local Window = Rayfield:CreateWindow({
+   Name = "QB Auto-Aim Control",
+   Icon = 0, -- No icon
+   LoadingTitle = "Loading QB Controls",
+   LoadingSubtitle = "by YourName",
+   ShowText = "QB Controls",
+   Theme = "Default",
+   ToggleUIKeybind = "K",
+   ConfigurationSaving = {
+      Enabled = true,
+      FileName = "QBControlsConfig"
+   }
+})
+
+-- Create a tab for controls
+local ControlTab = Window:CreateTab("Controls", "rewind")
+
+-- Create a toggle for visual indicator
+local VisualToggle = ControlTab:CreateToggle({
+   Name = "Visual Landing Indicator",
+   CurrentValue = visualIndicatorEnabled,
+   Flag = "VisualToggle",
+   Callback = function(Value)
+      visualIndicatorEnabled = Value
+   end,
+})
+
+-- Create a toggle for over-head pass mode
+local OverHeadToggle = ControlTab:CreateToggle({
+   Name = "Over-Head Pass Mode",
+   CurrentValue = overHeadPassMode,
+   Flag = "OverHeadToggle",
+   Callback = function(Value)
+      overHeadPassMode = Value
+   end,
+})
+
+-- Create a toggle for stream proof mode
+local StreamProofToggle = ControlTab:CreateToggle({
+   Name = "Stream Proof",
+   CurrentValue = streamProofMode,
+   Flag = "StreamProofToggle",
+   Callback = function(Value)
+      streamProofMode = Value
+      enhancedStreamProof(Value)
+   end,
+})
+
+-- Load Rayfield configuration
+Rayfield:LoadConfiguration()
+
+-- Function to get the closest player to the cursor
+local function getClosestPlayerToCursor()
+    local closestPlayer = nil
+    local closestDistance = math.huge
+    for _, otherPlayer in pairs(game.Players:GetPlayers()) do
+        if otherPlayer ~= player and otherPlayer.Character then
+            local head = otherPlayer.Character:FindFirstChild("Head")
+            if head then
+                local screenPosition = workspace.CurrentCamera:WorldToScreenPoint(head.Position)
+                local distance = (Vector2.new(screenPosition.X, screenPosition.Y) - Vector2.new(mouse.X, mouse.Y)).Magnitude
+                if distance < closestDistance then
+                    closestDistance = distance
+                    closestPlayer = otherPlayer
+                end
+            end
+        end
+    end
+    return closestPlayer
+end
+
+-- Function to toggle visual landing indicator
+local function toggleVisualIndicator()
+    visualIndicatorEnabled = not visualIndicatorEnabled
+end
+
+-- Function to toggle over-the-head pass mode
+local function toggleOverHeadPassMode()
+    overHeadPassMode = not overHeadPassMode
+end
+
+-- Function to adjust power
+local function adjustPower()
+    if mouse:IsKeyDown(Enum.KeyCode.R) then
+        power = math.min(power + powerIncrement, 99)
+    elseif mouse:IsKeyDown(Enum.KeyCode.F) then
+        power = math.max(power - powerIncrement, 30)
+    end
+end
+
+-- Function to show visual landing indicator
+local function showVisualIndicator()
+    if visualIndicatorEnabled and ball then
+        -- Placeholder for visual indicator logic
+        -- Example: Create a part at the predicted landing position
+    end
+end
+
+-- Function to highlight the target player
+local function highlightPlayer(player)
+    -- Placeholder for highlighting logic
+    -- Example: Change player color or add a marker above the head
+end
+
+-- Function to execute different throw types
+local function executeThrow(targetPlayer, throwType)
+    if ball and targetPlayer and targetPlayer.Character then
+        local head = targetPlayer.Character:FindFirstChild("Head")
+        if head then
+            local aimPosition
+            if throwType == "bullet" then
+                aimPosition = head.Position -- Direct to the chest
+            elseif throwType == "dime" then
+                aimPosition = head.Position + Vector3.new(0, 2, 0) -- Over the head
+            elseif throwType == "mag" then
+                aimPosition = head.Position + Vector3.new(0, 2.5, 1) -- Avoid interception
+            end
+            local direction = (aimPosition - ball.Position).Unit
+            local throwForce = direction * power
+            ball:ApplyImpulse(throwForce)
+        end
+    end
+end
+
+-- Enhanced stream proof logic
+local function enhancedStreamProof(enabled)
+    if enabled then
+        -- Hide all sensitive actions and GUI elements
+    end
+end
+
+-- Improved aimbot function
+local function improvedAimAndThrow()
+    local targetPlayer = getClosestPlayerToCursor()
+    if targetPlayer and targetPlayer.Character then
+        local position = targetPlayer.Character:FindFirstChild("Position")
+        if position and (position.Value == "WR" or position.Value == "TE" or position.Value == "RB") then
+            highlightPlayer(targetPlayer)
+            if ball and ball.Parent == character then -- Check if the player has the ball
+                if game:GetService("UserInputService"):IsKeyDown(Enum.KeyCode.ButtonR1) then
+                    power = math.min(power + powerIncrement, 99)
+                elseif game:GetService("UserInputService"):IsKeyDown(Enum.KeyCode.ButtonL1) then
+                    power = math.max(power - powerIncrement, 30)
+                elseif game:GetService("UserInputService"):IsKeyDown(Enum.KeyCode.ButtonR2) then
+                    executeThrow(targetPlayer, "bullet") -- Default to bullet throw
+                end
+            end
+        end
+    end
+end
+
+-- Advanced ball tracking and aimbot integration
+local function trackBallAndAim()
+    if ball and ball.Parent == character then
+        local targetPlayer = getClosestPlayerToCursor()
+        if targetPlayer and targetPlayer.Character then
+            local position = targetPlayer.Character:FindFirstChild("Position")
+            if position and (position.Value == "WR" or position.Value == "TE" or position.Value == "RB") then
+                highlightPlayer(targetPlayer)
+                executeThrow(targetPlayer, "bullet")
+            end
+        end
+    end
+end
+
+-- Comprehensive configuration settings
+local function configureQBSettings()
+    -- Placeholder for various QB settings
+    -- Example: Adjust throw accuracy, speed, etc.
+end
+
+-- Additional configurations for QB performance
+local QBConfig = {
+    acceleration = 99,
+    speed = 99,
+    jump = 78,
+    deepThrowAccuracy = 99,
+    midThrowAccuracy = 99,
+    shortThrowAccuracy = 99,
+    throwOnRun = 99,
+    throwingPower = 97,
+    -- Add more configurations as needed
+}
+
+-- Apply QB configurations
+local function applyQBConfig(config)
+    -- Example: Set player attributes based on config
+end
+
+-- Update configuration settings
+configureQBSettings()
+applyQBConfig(QBConfig)
+
+-- Enhanced controller support
+game:GetService("UserInputService").InputBegan:Connect(function(input, gameProcessed)
+    if not gameProcessed then
+        if input.UserInputType == Enum.UserInputType.Gamepad1 then
+            if input.KeyCode == Enum.KeyCode.ButtonA then
+                -- Jump action
+                character.Humanoid:ChangeState(Enum.HumanoidStateType.Jumping)
+            elseif input.KeyCode == Enum.KeyCode.ButtonX then
+                -- Dive action
+                -- Placeholder for dive logic
+            elseif input.KeyCode == Enum.KeyCode.ButtonY then
+                -- Tuck action for scrambling
+                -- Placeholder for tuck logic
+            elseif input.KeyCode == Enum.KeyCode.ButtonR1 then
+                power = math.min(power + powerIncrement, 99)
+            elseif input.KeyCode == Enum.KeyCode.ButtonL1 then
+                power = math.max(power - powerIncrement, 30)
+            elseif input.KeyCode == Enum.KeyCode.ButtonR2 then
+                improvedAimAndThrow()
+            end
+        end
+    end
+end)
+
+-- Update controller support and aim logic
+game:GetService("RunService").Stepped:Connect(function()
+    local targetPlayer = getClosestPlayerToCursor()
+    if targetPlayer then
+        highlightPlayer(targetPlayer)
+        if targetPlayer.Character and (targetPlayer.Character:FindFirstChild("Position") or {}).Value then
+            local position = targetPlayer.Character.Position.Value
+            if position == "WR" or position == "TE" or position == "RB" then
+                if game:GetService("UserInputService"):IsKeyDown(Enum.KeyCode.ButtonR1) then
+                    power = math.min(power + powerIncrement, 99)
+                elseif game:GetService("UserInputService"):IsKeyDown(Enum.KeyCode.ButtonL1) then
+                    power = math.max(power - powerIncrement, 30)
+                elseif game:GetService("UserInputService"):IsKeyDown(Enum.KeyCode.ButtonR2) then
+                    executeThrow(targetPlayer, "bullet") -- Default to bullet throw
+                end
+            end
+        end
+    end
+end)
+
+-- Main loop for tracking and aiming
+game:GetService("RunService").Stepped:Connect(function()
+    trackBallAndAim()
+end)
+
+-- Example: Run logic on each frame
+game:GetService("RunService").Stepped:Connect(function()
+    adjustPower()
+    showVisualIndicator()
+end)
